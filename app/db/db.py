@@ -1,0 +1,16 @@
+import os
+
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+load_dotenv()  # читаем .env и кладём значения в переменные окружения
+
+DB_URL = (
+    f"postgresql+psycopg2://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}"
+    f"@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+)
+
+engine = create_engine(DB_URL)          # "провод" к серверу БД
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)  # фабрика сессий
+Base = declarative_base()               # базовый класс для таблиц-классов
