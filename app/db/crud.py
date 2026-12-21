@@ -11,8 +11,11 @@ def create_category(db: Session, title: str) -> Category:
     return cat
 
 
-def get_categories(db: Session) -> list[Category]:
-    return db.query(Category).all()
+def get_categories(db: Session, title: str | None = None) -> list[Category]:
+    q = db.query(Category)
+    if title:
+        q = q.filter(Category.title.ilike(f"%{title}%"))
+    return q.all()
 
 
 def get_category(db: Session, category_id: int) -> Category | None:
@@ -37,7 +40,7 @@ def delete_category(db: Session, category_id: int) -> bool:
     return False
 
 
-def create_book(db: Session, title: str, description: str, price: float,
+def create_book(db: Session, title: str, description: str, price,
                 url: str, category_id: int) -> Book:
     book = Book(title=title, description=description,
                 price=price, url=url, category_id=category_id)
@@ -47,10 +50,13 @@ def create_book(db: Session, title: str, description: str, price: float,
     return book
 
 
-def get_books(db: Session, category_id: int | None = None) -> list[Book]:
+def get_books(db: Session, category_id: int | None = None,
+              title: str | None = None) -> list[Book]:
     q = db.query(Book)
     if category_id is not None:
         q = q.filter(Book.category_id == category_id)
+    if title:
+        q = q.filter(Book.title.ilike(f"%{title}%"))
     return q.all()
 
 

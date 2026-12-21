@@ -9,8 +9,8 @@ router = APIRouter(prefix="/categories", tags=["categories"])
 
 
 @router.get("/", response_model=list[schemas.Category])
-def list_categories(db: Session = Depends(get_db)):
-    return crud.get_categories(db)
+def list_categories(title: str | None = None, db: Session = Depends(get_db)):
+    return crud.get_categories(db, title)
 
 
 @router.get("/{category_id}", response_model=schemas.Category)

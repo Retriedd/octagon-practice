@@ -1,8 +1,10 @@
-from pydantic import BaseModel, ConfigDict
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CategoryBase(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=100)
 
 
 class CategoryCreate(CategoryBase):
@@ -15,9 +17,9 @@ class Category(CategoryBase):
 
 
 class BookBase(BaseModel):
-    title: str
+    title: str = Field(min_length=1, max_length=200)
     description: str = ""
-    price: float
+    price: Decimal = Field(ge=0)
     url: str = ""
     category_id: int
 
@@ -27,9 +29,9 @@ class BookCreate(BookBase):
 
 
 class BookUpdate(BaseModel):
-    title: str | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=200)
     description: str | None = None
-    price: float | None = None
+    price: Decimal | None = Field(default=None, ge=0)
     url: str | None = None
     category_id: int | None = None
 

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
 
 from app.db.db import Base
@@ -8,9 +8,9 @@ class Category(Base):
     __tablename__ = "categories"
 
     id = Column(Integer, primary_key=True)
-    title = Column(String(100), nullable=False)
+    title = Column(String(100), nullable=False, unique=True)
 
-    books = relationship("Book", back_populates="category")
+    books = relationship("Book", back_populates="category", cascade="all, delete-orphan")
 
 
 class Book(Base):
@@ -19,8 +19,8 @@ class Book(Base):
     id = Column(Integer, primary_key=True)
     title = Column(String(200), nullable=False)
     description = Column(Text, default="")
-    price = Column(Float, nullable=False)
+    price = Column(Numeric(10, 2), nullable=False)
     url = Column(String(500), default="")
-    category_id = Column(Integer, ForeignKey("categories.id"), nullable=False)
+    category_id = Column(Integer, ForeignKey("categories.id", ondelete="CASCADE"), nullable=False)
 
     category = relationship("Category", back_populates="books")
