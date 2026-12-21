@@ -14,3 +14,11 @@ DB_URL = (
 engine = create_engine(DB_URL)          # "провод" к серверу БД
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)  # фабрика сессий
 Base = declarative_base()               # базовый класс для таблиц-классов
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

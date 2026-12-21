@@ -1,9 +1,13 @@
-from db.crud import get_categories, get_books
+from fastapi import FastAPI
 
-print("=== Категории ===")
-for cat in get_categories():
-    print(f"[{cat.id}] {cat.title}")
+from app.api import books, categories
 
-print("\n=== Книги ===")
-for book in get_books():
-    print(f"  {book.title} — {book.price} руб. (категория {book.category_id})")
+app = FastAPI(title="Octagon Books API")
+
+app.include_router(categories.router)
+app.include_router(books.router)
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}

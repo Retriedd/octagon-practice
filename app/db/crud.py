@@ -1,70 +1,78 @@
-from db.db import SessionLocal
-from db.models import Book, Category
+from sqlalchemy.orm import Session
+
+from app.db.models import Book, Category
 
 
-def create_category(title: str) -> Category:
-    session = SessionLocal()
-    try:
-        cat = Category(title=title)
-        session.add(cat)
-        session.commit()
-        session.refresh(cat)
-        return cat
-    finally:
-        session.close()
+def create_category(db: Session, title: str) -> Category:
+    cat = Category(title=title)
+    db.add(cat)
+    db.commit()
+    db.refresh(cat)
+    return cat
 
 
-def get_categories() -> list[Category]:
-    session = SessionLocal()
-    try:
-        return session.query(Category).all()
-    finally:
-        session.close()
+def get_categories(db: Session) -> list[Category]:
+    return db.query(Category).all()
 
 
-def create_book(title: str, description: str, price: float,
+def get_category(db: Session, category_id: int) -> Category | None:
+    return db.query(Category).filter(Category.id == category_id).first()
+
+
+def update_category(db: Session, category_id: int, title: str) -> Category | None:
+    cat = get_category(db, category_id)
+    if cat:
+        cat.title = title
+        db.commit()
+        db.refresh(cat)
+    return cat
+
+
+def delete_category(db: Session, category_id: int) -> bool:
+    cat = get_category(db, category_id)
+    if cat:
+        db.delete(cat)
+        db.commit()
+        return True
+    return False
+
+
+def create_book(db: Session, title: str, description: str, price: float,
                 url: str, category_id: int) -> Book:
-    session = SessionLocal()
-    try:
-        book = Book(title=title, description=description,
-                    price=price, url=url, category_id=category_id)
-        session.add(book)
-        session.commit()
-        session.refresh(book)
-        return book
-    finally:
-        session.close()
+    book = Book(title=title, description=description,
+                price=price, url=url, category_id=category_id)
+    db.add(book)
+    db.commit()
+    db.refresh(book)
+    return book
 
 
-def get_books() -> list[Book]:
-    session = SessionLocal()
-    try:
-        return session.query(Book).all()
-    finally:
-        session.close()
+def get_books(db: Session, category_id: int | None = None) -> list[Book]:
+    q = db.query(Book)
+    if category_id is not None:
+        q = q.filter(Book.category_id == category_id)
+    return q.all()
 
 
-def update_book(book_id: int, price: float) -> Book | None:
-    session = SessionLocal()
-    try:
-        book = session.query(Book).filter(Book.id == book_id).first()
-        if book:
-            book.price = price
-            session.commit()
-            session.refresh(book)
-        return book
-    finally:
-        session.close()
+def get_book(db: Session, book_id: int) -> Book | None:
+    return db.query(Book).filter(Book.id == book_id).first()
 
 
-def delete_book(book_id: int) -> bool:
-    session = SessionLocal()
-    try:
-        book = session.query(Book).filter(Book.id == book_id).first()
-        if book:
-            session.delete(book)
-            session.commit()
-            return True
-        return False
-    finally:
-        session.close()
+def update_book(db: Session, book_id: int, data: dict) -> Book | None:
+    book = get_book(db, book_id)
+    if book:
+        for key, value in data.items():
+            if value is not None:
+                setattr(book, key, value)
+        db.commit()
+        db.refresh(book)
+    return book
+
+
+def delete_book(db: Session, book_id: int) -> bool:
+    book = get_book(db, book_id)
+    if book:
+        db.delete(book)
+        db.commit()
+        return True
+    return False
